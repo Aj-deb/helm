@@ -2,54 +2,65 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Release.Name }}-rabbitmq
-  namespace: .Release.Namespace 
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
-     {{- include "ecommerce.rabbitmqSelector" .| nindent 4}}  
+    {{- include "ecommerce.rabbitmqSelector" . | nindent 4 }}
   ports:
-    - name: rq 
-      port: 5672
-      targetPort: rabbitmq-port
+    - port: 5672
+      targetPort: 5672
+
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Release.Name }}-rabbitmq
+  namespace: {{ .Release.Namespace }}
 spec:
   serviceName: {{ .Release.Name }}-rabbitmq
+
   replicas: {{ .Values.rabbitmq.replicas }}
+
   selector:
     matchLabels:
-        {{- include "ecommerce.rabbitmqSelector" .| nindent 6}}  
+      {{- include "ecommerce.rabbitmqSelector" . | nindent 6 }}
+
   template:
     metadata:
-      labels: 
-             {{- include "ecommerce.rabbitmqSelector" .| nindent 8}}  
+      labels:
+        {{- include "ecommerce.rabbitmqSelector" . | nindent 8 }}
+
     spec:
       containers:
-      - name: rabbitmq
-        image: {{ .Values.rabbitmq.image }}
-        ports: 
-          - containerPort: {{ .Values.rabbitmq.containerPort }}
-        volumeMounts:
-          - name: rabbitmq
-            mountPath: /var/lib/rabbitmq
-        env:
-        - name:  {{ .Values.rabbitmq.env.name }}
-          value: {{ .Values.rabbitmq.env.value}}
-        - name: RABBITMQ_DEFAULT_PASS
-          valueFrom:
-            secretKeyRef:
-              name:  {{ .Values.rabbitmq.secretKeyRef.Name}}
-              key:  {{ .Values.rabbitmq.secretKeyRef.password}}
-  volumeClaimTemplates:
-  - metadata:
-      name: rabbitmq
-    spec:
-      accessModes: 
-        - {{ .Values.rabbitmq.volumeClaimTemplates.spec.accessModes }}
-      storageClassName: "db-storage"
-      resources:
-        requests:
-          storage: {{ .Values.rabbitmq.volumeClaimTemplates.storage }}
+        - name: rabbitmq
+          image: {{ .Values.rabbitmq.image }}
 
+          ports:
+            - containerPort: {{ .Values.rabbitmq.containerPort }}
+
+          volumeMounts:
+            - name: rabbitmq
+              mountPath: /var/lib/rabbitmq
+
+          env:
+            - name: {{ .Values.rabbitmq.env.name }}
+              value: {{ .Values.rabbitmq.env.value }}
+
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbitmq.secretKeyRef.Name }}
+                  key: {{ .Values.rabbitmq.secretKeyRef.password }}
+
+  volumeClaimTemplates:
+    - metadata:
+        name: rabbitmq
+      spec:
+        accessModes:
+          {{- toYaml .Values.rabbitmq.volumeClaimTemplates.spec.accessModes | nindent 10 }}
+
+        storageClassName: db-storage
+
+        resources:
+          requests:
+            storage: {{ .Values.rabbitmq.volumeClaimTemplates.storage }}

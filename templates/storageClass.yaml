@@ -2,7 +2,7 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: db-storage
-  namespace: .Release.Namespace 
+  namespace: {{.Release.Namespace }}
   annotations: 
      storageclass.kubernetes.io/is-default-class: "true"
 provisioner: ebs.csi.aws.com

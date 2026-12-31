@@ -87,8 +87,8 @@ httpRoute:
     sectionName: http
     # namespace: default
   # Hostnames matching HTTP header.
-  hostnames:
-  - chart-example.local
+  # hostnames:
+  # - chart-example.local
   # List of rules and filters applied.
   rules:
   - matches:
@@ -173,7 +173,7 @@ backend:
     name: backend-httproute
     namespace: backend-resources
 
-    hostname: app.example.com
+    # hostname: app.example.com
 
     parentRef:
       name: prod-web
@@ -195,7 +195,6 @@ frontend:
   containerPort: 80
   replicas: 2
   image: mahoragaadating/frontend:v4.0
-  port:
     # name: backend-port
   service:
     port: 80
@@ -206,12 +205,12 @@ frontend:
     name: frontend-route
     namespace: ecommerce
 
-    hostname: app.example.com
+    # hostname: app.example.com
 
     parentRef:
       name: prod-web
       namespace: gateway-resources
-      sectionName: https
+      sectionName: http
 
     path:
       type: PathPrefix
@@ -220,7 +219,7 @@ frontend:
     backend:
       service:
         name: frontend-service
-        port: 8
+        port: 80
 
 postgres:
   containerPort: 5432
@@ -259,8 +258,7 @@ rabbitmq:
 
   volumeClaimTemplates:
     spec:
-      accessModes: 
-        - "ReadWriteOnce" 
+      accessModes: ["ReadWriteOnce" ]
     resources:
     requests:
     storage: 5Gi
